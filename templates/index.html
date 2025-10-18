@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Aptitude Solver</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        #uploadForm {
+            margin-bottom: 20px;
+        }
+        
+        input[type=file] {
+            margin-right: 10px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        #answer {
+            white-space: pre-wrap;
+            border: 1px solid #ccc;
+            padding: 15px;
+            background: #f9f9f9;
+            margin-top: 20px;
+        }
+        
+        #loading {
+            color: #007bff;
+            display: none;
+        }
+        
+        .answer-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📸 Aptitude Question Solver (MULTI-PHOTO)</h1>
+    <p>Select MULTIPLE photos → Get ALL answers instantly!</p>
+
+    <form id="uploadForm">
+        <input type="file" id="fileInput" accept="image/*" multiple required>
+        <button type="submit">Solve All Questions</button>
+    </form>
+
+    <div id="loading">⏳ Processing <span id="count">0</span> photos...</div>
+    <div id="answer"></div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async(e) => {
+            e.preventDefault();
+            const files = document.getElementById('fileInput').files;
+            const loading = document.getElementById('loading');
+            const countSpan = document.getElementById('count');
+            const answerDiv = document.getElementById('answer');
+
+            loading.style.display = 'block';
+            countSpan.textContent = files.length;
+            answerDiv.innerHTML = '';
+
+            const allAnswers = [];
+
+            for (let i = 0; i < files.length; i++) {
+                const formData = new FormData();
+                formData.append('file', files[i]);
+                formData.append('index', i);
+
+                try {
+                    const response = await fetch('/solve', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+                    allAnswers.push(`Q${i+1}: ${data.answer ? data.answer.trim() : 'Error'}`);
+                } catch (error) {
+                    allAnswers.push(`Q${i+1}: Error`);
+                }
+            }
+
+            loading.style.display = 'none';
+            answerDiv.innerHTML = allAnswers.map(ans => `<div class="answer-item">${ans}</div>`).join('');
+        });
+    </script>
+</body>
+
+</html>
